@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>마음의 물결 : 대학생 스트레스 실태조사</title>
+    <style>
+        /* image_579019.png의 차분한 노을빛 베이지와 깊은 블루 색감을 반영한 스타일링 */
+        :root {
+            --bg-top: #f4eade; /* 상단 노을빛 연한 베이지 */
+            --bg-bottom: #2b446c; /* 하단 깊은 물결 블루 */
+            --text-dark: #2c3e50;
+            --accent-blue: #4a6fa5;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(to bottom, var(--bg-top) 0%, #a2b5cd 50%, var(--bg-bottom) 100%);
+            background-attachment: fixed;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.93);
+            color: var(--text-dark);
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: none;
+            animation: fadeIn 0.8s ease-in-out forwards;
+        }
+
+        .card.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 24px; color: #1e2d42; text-align: center; margin-bottom: 20px; font-weight: 600; }
+        h3 { font-size: 18px; color: #1e2d42; margin-bottom: 15px; }
+        p { font-size: 15px; line-height: 1.7; color: #555; margin-bottom: 20px; }
+
+        /* 물웅덩이 파동 애니메이션 효과 관련 설정 */
+        .ripple-wrapper {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .ripple-effect {
+            position: absolute;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            animation: rippleAnim 1.2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+
+        @keyframes rippleAnim {
+            0% { width: 0; height: 0; opacity: 1; border-width: 8px; }
+            50% { border-width: 3px; }
+            100% { width: 250vw; height: 250vw; opacity: 0; border-width: 0px; }
+        }
+
+        /* 버튼 및 입력 폼 디자인 */
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #4a6fa5, #2b446c);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(43, 68, 108, 0.3);
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(43, 68, 108, 0.4);
+        }
+
+        /* 10문항 테스트 레이아웃 */
+        .question-box {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e2d42;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .options-group label {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #444;
+            transition: background 0.2s;
+        }
+
+        .options-group label:hover { background: #edf2f7; }
+        .options-group input[type="radio"] { margin-right: 10px; accent-color: var(--accent-blue); }
+
+        /* 결과 및 입력 폼 */
+        .highlight-box {
+            background: #f0f4f8;
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-blue);
+            margin-bottom: 20px;
+            font-size: 14.5px;
+            line-height: 1.7;
+            color: #444;
+        }
+
+        input[type="text"], input[type="tel"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 8px 0 18px 0;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            cursor: pointer;
+            font-size: 14.5px;
+            color: #444;
+        }
+
+        .checkbox-group input[type="checkbox"] { margin-right: 10px; width: 16px; height: 16px; accent-color: var(--accent-blue); }
+    </style>
+</head>
+<body>
+
+    <!-- 파동 효과가 그려질 영역 -->
+    <div class="ripple-wrapper" id="ripple-container"></div>
+
+    <div class="container">
+        
+        <!-- STEP 1: 첫 화면 (image_579019.png 분위기 감성 페이지) -->
+        <div id="step-cover" class="card active" style="text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 15px;">🌊</div>
+            <h1>마음의 물결, 잘 흘러가고 있나요?</h1>
+            <p>바쁜 일상과 시험이라는 무게 속에서<br>지금 내 마음의 수면 아래에는 어떤 스트레스가 가라앉아 있을까요?</p>
+            <p style="font-size: 13px; color: #888;">잠시 숨을 고르고, 내 마음을 들여다보는 실태조사를 시작합니다.</p>
+            <!-- 클릭 시 마우스 위치에서 물웅덩이 파동이 퍼집니다 -->
+            <button onclick="triggerRippleAndNext(event, 'step-intro')">마음 들여다보기</button>
+        </div>
+
+        <!-- STEP 2: 안내 멘트 페이지 -->
+        <div id="step-intro" class="card">
+            <h1>🎓 대학생 스트레스 실태조사</h1>
+            <div class="highlight-box">
+                혹시 <b>'가면성 우울증(Smiley Depression)'</b>에 대해 들어보신 적이 있나요?<br><br>
+                치열한 현대 사회를 살아가는 우리는 종종 타인 앞이나 사회적 관계 속에서 아무렇지 않은 척, 밝고 씩씩한 모습의 '가면'을 쓰곤 합니다. <br><br>
+                겉으로는 웃고 있고 일상생활도 잘 해내는 것처럼 보이지만, 사실 내면 깊은 곳에서는 알게 모르게 무거운 우울감과 과도한 스트레스가 쌓여가고 있을지 모릅니다. 나조차도 깨닫지 못한 채 스스로를 방치하고 있는 것이죠.<br><br>
+                저희 연구팀은 이처럼 <b>현대인들이 인지하지 못하는 무의식적 우울 성향과 스트레스 실태</b>를 분석하고 있습니다. 잠시 가던 길을 멈추고, 가면 뒤에 숨겨진 내 진짜 마음의 무게를 측정해 보시는 건 어떨까요? 짧은 참여가 스스로를 돌보는 첫걸음이 될 것입니다.
+            </div>
+            <button onclick="nextStep('step-test')">스트레스 자가테스트 시작하기</button>
+        </div>
+
+        <!-- STEP 3: 10문항 테스트 화면 (정상 노출 및 작동) -->
+        <div id="step-test" class="card">
+            <h1>📊 스트레스 자가진단 (PITR)</h1>
+            <p style="text-align: center; font-size: 13.5px; color: #666; margin-bottom: 20px;">지난 한 달 동안 매사에 느꼈던 경험을 솔직하게 선택해 주세요.</p>
+            
+            <form id="stress-form">
+                <div id="questions-container"></div>
+                <button type="button" onclick="calculateScore()">나의 마음 상태 확인하기</button>
+            </form>
+        </div>
+
+        <!-- STEP 4: 부드러운 인터뷰 유도 및 예약 안내 -->
+        <div id="step-result" class="card">
+            <h1>🔍 내 마음의 무의식 지도 들여다보기</h1>
+            <div class="highlight-box">
+                참여해 주셔서 감사합니다. 이번 PITR 테스트 분석은 조금 세밀한 과정이 필요해 시간이 아주 살짝 걸리는데요.<br><br>
+                이 분석이 완료되면, <b>내가 미처 깨닫지 못했던 진짜 스트레스의 근원</b>이 무엇인지 선명하게 마주할 수 있습니다.<br><br>
+                흔히 <b>'빙산의 일각'</b>이라는 말을 하곤 합니다. 내가 겉으로 인지하는 스트레스 영역보다, 내면 깊은 곳 무의식적으로 반복되는 부정적 패턴이 존재하기 마련이거든요. 저희는 바로 그 깊은 원인을 찾는 연구를 하고 있습니다.
+            </div>
+
+            <p style="font-weight: bold; color: #1e2d42; margin-top: 15px; margin-bottom: 10px;">☕ 스타벅스 커피와 함께하는 10분의 이야기</p>
+            <p>연구를 더 완성도 있게 다듬기 위해, 분석 직후 <b>간단한 원인 찾기 질문 3가지</b>를 나누는 미니 대화(약 10분)를 조율하고자 합니다. 소중한 걸음과 시간에 감사하는 마음을 담아 <b>스타벅스 기프티콘</b>을 무조건 선물해 드리고 있어요.</p>
+
+            <hr style="border: 0; height: 1px; background: #eee; margin: 20px 0;">
+
+            <form id="interview-form" onsubmit="submitFinal(event)">
+                <label for="user-name"><b>성함</b></label>
+                <input type="text" id="user-name" placeholder="성함을 입력해 주세요" required>
+
+                <label for="user-phone"><b>연락처</b></label>
+                <input type="tel" id="user-phone" placeholder="010-1234-5678" required>
+
+                <label><b>조금 더 편안하신 대화 시간대 (중복 선택 가능)</b></label>
+                <div class="checkbox-group" style="margin-top: 10px; margin-bottom: 15px;">
+                    <label><input type="checkbox" name="time-slot" value="주말"> 주말 중 잠깐 (저도 근처에서 연구 잔업을 하며 상주하고 있습니다 😊)</label>
+                    <label><input type="checkbox" name="time-slot" value="월요일"> 월요일 편한 시간대</label>
+                    <label><input type="checkbox" name="time-slot" value="화요일"> 화요일 편한 시간대</label>
+                </div>
+
+                <button type="submit">마음 분석 신청 및 커피 쿠폰 예약</button>
+            </form>
+        </div>
+
+        <!-- STEP 5: 완료 화면 -->
+        <div id="step-thanks" class="card" style="text-align: center;">
+            <div style="font-size: 45px; margin-bottom: 20px;">✉️</div>
+            <h1>소중한 마음을 나누어 주셔서 감사합니다.</h1>
+            <p style="margin-top: 15px;">보내주신 답변과 실태조사 내용을 토대로 정성스럽게 분석을 시작해 두겠습니다.</p>
+            <p style="color: #666; font-size: 14px; margin-top: 10px;">기재해 주신 연락처를 통해 조만간 개별 메시지를 드린 후, 따뜻한 커피 기프티콘과 함께 찾아뵙겠습니다.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // 10개 문항 데이터 명확히 복구 (4, 5, 6, 7, 8번은 역채점 구조)
+        const questions = [
+            { id: 1, text: "1. 예상치 못한 일이 생겨서 기분 나빠진 적이 있었다.", reverse: false },
+            { id: 2, text: "2. 중요한 일들을 통제할 수 없다고 느꼈다.", reverse: false },
+            { id: 3, text: "3. 초조하거나 스트레스가 쌓인다고 느꼈다.", reverse: false },
+            { id: 4, text: "4. 짜증나고 성가신 일들을 성공적으로 처리했다.", reverse: true },
+            { id: 5, text: "5. 생활 속 에서 일어난 중요한 변화들을 효과적으로 대처했다.", reverse: true },
+            { id: 6, text: "6. 개인적인 문제를 처리하는 능력에 대해 자신감을 느꼈다.", reverse: true },
+            { id: 7, text: "7. 나의 뜻대로 일이 진행된다고 느꼈다.", reverse: true },
+            { id: 8, text: "8. 매사를 잘 컨트롤하고 있다고 느꼈다.", reverse: true },
+            { id: 9, text: "9. 내가 통제할 수 없는 범위에서 발생한 일 때문에 화가 났다.", reverse: false },
+            { id: 10, text: "10. 어려운 일이 너무 많이 쌓여서 극복할 수 없다고 느꼈다.", reverse: false }
+        ];
+
+        const optionsText = ["전혀 없음", "거의 없음", "때때로 있음", "자주 있음", "매우 자주"];
+
+        // 질문 생성 처리
+        const container = document.getElementById('questions-container');
+        questions.forEach((q) => {
+            let html = `<div class="question-box">
+                <div class="question-title">${q.text}</div>
+                <div class="options-group">`;
+            
+            optionsText.forEach((opt, index) => {
+                html += `<label>
+                    <input type="radio" name="q${q.id}" value="${index}" required> ${opt}
+                </label>`;
+            });
+            
+            html += `</div></div>`;
+            container.innerHTML += html;
+        });
+
+        // 일반 화면 전환
+        function nextStep(stepId) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // 웅덩이 파동 효과 연출 후 화면 전환
+        function triggerRippleAndNext(e, nextStepId) {
+            const container = document.getElementById('ripple-container');
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple-effect');
+            
+            // 마우스 클릭 시 좌표, 없으면 화면 중앙 좌표 계산
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+            
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+            
+            container.appendChild(ripple);
+
+            // 파동 애니메이션이 절반 이상 퍼졌을 때 자연스럽게 다음 카드 오픈
+            setTimeout(() => {
+                nextStep(nextStepId);
+            }, 600);
+
+            // 사용이 끝난 파동 엘리먼트 제거
+            setTimeout(() => {
+                ripple.remove();
+            }, 1200);
+        }
+
+        // 스트레스 계산 로직 구현 및 단계 전환
+        function calculateScore() {
+            const form = document.getElementById('stress-form');
+            if (!form.checkValidity()) {
+                alert("아직 답변하지 않은 문항이 있습니다. 모든 문항을 선택해 주세요!");
+                return;
+            }
+
+            let totalScore = 0;
+            questions.forEach(q => {
+                const selected = document.querySelector(`input[name="q${q.id}"]:checked`).value;
+                let score = parseInt(selected);
+                
+                if (q.reverse) {
+                    score = 4 - score; // 역채점 계산
+                }
+                totalScore += score;
+            });
+
+            console.log("계산된 최종 스트레스 지수:", totalScore);
+            nextStep('step-result');
+        }
+
+        // 최종 연락처 및 예약 폼 제출
+        function submitFinal(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('user-name').value;
+            const phone = document.getElementById('user-phone').value;
+            
+            const checkedBoxes = document.querySelectorAll('input[name="time-slot"]:checked');
+            let selectedTimes = [];
+            checkedBoxes.forEach(box => selectedTimes.push(box.value));
+
+            if (selectedTimes.length === 0) {
+                alert("한 가지 이상의 가능하신 시간대를 선택해 주세요!");
+                return;
+            }
+
+            console.log("최종 수집 데이터:", { name, phone, selectedTimes });
+            nextStep('step-thanks');
+        }
+    </script>
+</body>
+</html>
